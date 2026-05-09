@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Narrowcasting Request</title>
+
+  <style>
+    :root {
+      --era-pink: #ff2e63;
+      --era-orange: #ff7a1a;
+      --era-purple: #7c3cff;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.66);
+      --soft: rgba(255, 255, 255, 0.82);
+      --card: rgba(10, 10, 10, 0.78);
+      --card-strong: rgba(18, 18, 18, 0.92);
+      --border: rgba(255, 255, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      color: var(--text);
+      background: #050505;
+      font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background:
+        linear-gradient(115deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.86) 48%, rgba(0, 0, 0, 0.58) 100%),
+        linear-gradient(135deg, #111111 0%, #050505 58%, #190815 100%);
+    }
+
+    .background-accent {
+      position: fixed;
+      right: -240px;
+      bottom: -280px;
+      width: 720px;
+      height: 720px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 46, 99, 0.34), rgba(124, 60, 255, 0.18) 42%, transparent 68%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .background-accent.secondary {
+      left: -360px;
+      top: -360px;
+      right: auto;
+      bottom: auto;
+      width: 680px;
+      height: 680px;
+      background: radial-gradient(circle, rgba(255, 122, 26, 0.2), rgba(255, 46, 99, 0.12) 44%, transparent 70%);
+    }
+
+    .brand-mark {
+      position: fixed;
+      top: 58px;
+      left: 72px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: 0.18em;
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--era-pink);
+      box-shadow: 0 0 26px rgba(255, 46, 99, 0.72);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      width: 100vw;
+      padding: 132px 72px 72px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.25fr;
+      align-items: center;
+      gap: 72px;
+    }
+
+    .hero {
+      padding-top: 24px;
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(64px, 7.8vw, 118px);
+      line-height: 0.9;
+      letter-spacing: -0.08em;
+      font-weight: 800;
+      text-transform: uppercase;
+      max-width: 780px;
+    }
+
+    .intro {
+      max-width: 600px;
+      margin: 34px 0 0;
+      color: var(--soft);
+      font-size: 24px;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+    }
+
+    .accent-line {
+      width: 250px;
+      height: 8px;
+      margin-top: 36px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--era-pink), var(--era-orange), var(--era-purple));
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 52px;
+      max-width: 640px;
+    }
+
+    .info-card {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(14px);
+    }
+
+    .info-number {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--era-pink), var(--era-orange));
+    }
+
+    .info-card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .request-card {
+      justify-self: end;
+      width: 100%;
+      max-width: 940px;
+      min-height: 680px;
+      padding: 48px;
+      border: 1px solid var(--border);
+      border-radius: 36px;
+      background: var(--card);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .request-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      border-radius: 36px 36px 0 0;
+      background: linear-gradient(90deg, var(--era-pink), var(--era-orange), var(--era-purple));
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 28px;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 19px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 42px;
+      line-height: 0.98;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 12px 16px;
+      color: var(--soft);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .form-shell {
+      width: 100%;
+      min-height: 560px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--card-strong);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .asana-embed-container {
+      width: 100%;
+      min-height: 560px;
+      background: #ffffff;
+    }
+
+    .asana-embed-iframe {
+      display: block;
+      width: 100%;
+      min-height: 560px;
+      border: 0;
+    }
+
+    .asana-embed-footer {
+      display: none;
+    }
+
+    .small-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1180px) {
+      .page {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .hero,
+      .request-card {
+        max-width: none;
+      }
+
+      .request-card {
+        justify-self: stretch;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .brand-mark {
+        top: 30px;
+        left: 28px;
+      }
+
+      .page {
+        padding: 104px 24px 32px;
+        gap: 40px;
+      }
+
+      .eyebrow {
+        font-size: 14px;
+      }
+
+      .intro {
+        font-size: 19px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .request-card {
+        padding: 30px 22px 24px;
+        border-radius: 28px;
+      }
+
+      .card-header {
+        display: block;
+      }
+
+      .card-title {
+        font-size: 34px;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-top: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background-accent"></div>
+  <div class="background-accent secondary"></div>
+
+  <div class="brand-mark">
+    <div class="brand-dot"></div>
+    We Are Era
+  </div>
+
+  <main class="page">
+    <section class="hero" aria-label="Narrowcasting request introduction">
+      <div class="eyebrow">Internal Communications</div>
+      <h1 class="title">Narrowcasting request</h1>
+      <p class="intro">
+        Submit your content request for the office screens. Share the message, timing and assets so the team can review and schedule it.
+      </p>
+      <div class="accent-line"></div>
+
+      <div class="info-grid" aria-label="Request guidelines">
+        <article class="info-card">
+          <div class="info-number">1</div>
+          <h2>Prepare your message</h2>
+          <p>Keep it short, visual and relevant for colleagues passing by the screens.</p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-number">2</div>
+          <h2>Add timing</h2>
+          <p>Include preferred start and end dates, plus any deadline we should know about.</p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-number">3</div>
+          <h2>Upload assets</h2>
+          <p>Attach images, video, copy or links that help us publish the request correctly.</p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-number">4</div>
+          <h2>Submit for review</h2>
+          <p>The request will be reviewed before it is scheduled on the narrowcasting screens.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="request-card" aria-label="Narrowcasting request form">
+      <div class="card-header">
+        <div>
+          <div class="card-label">Request form</div>
+          <h2 class="card-title">Send in your screen content</h2>
+        </div>
+        <div class="badge">Powered by Asana</div>
+      </div>
+
+      <div class="form-shell">
+        <div class="asana-embed-container">
+          <link rel="stylesheet" href="https://form.asana.com/static/asana-form-embed-style.css" />
+          <iframe
+            class="asana-embed-iframe"
+            height="533"
+            width="800"
+            src="https://form.asana.com/?k=sjN3cxfUiaSacB65qGIVMA&d=22949871940268&embed=true"
+            title="Narrowcasting request form">
+          </iframe>
+          <div class="asana-embed-footer">
+            <a rel="nofollow noopener" target="_blank" class="asana-embed-footer-link" href="https://asana.com/?utm_source=embedded_form">
+              <span class="asana-embed-footer-text">Form powered by</span>
+              <div class="asana-embed-footer-logo" role="img" aria-label="Logo of Asana"></div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="small-note">
+        Please make sure your request contains all required details. Incomplete requests may take longer to process.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
